@@ -1,0 +1,97 @@
+{
+    "setup": {
+        "seed": 42,
+        "device": "cuda:0",
+        "dtype": "torch.float32",
+        "trainer_name": "sequential_fx",
+        "train": true,
+        "test": false,
+        "ckpt": false,
+        "use_variance_test": false
+    },
+
+    "model": {
+        "name": "goat2d_fx",
+        "latent_tokens_size": [64, 64],
+        "args": {
+            "magno": {
+                "gno_coord_dim": 2,
+                "gno_radius": 0.033,
+                "node_embedding": true,
+                "projection_channels": 256,
+                "in_gno_channel_mlp_hidden_layers": [64,64,64],
+                "out_gno_channel_mlp_hidden_layers": [64,64],
+                "lifting_channels": 32,
+                "use_attn": true,
+                "attention_type": "cosine",
+                "precompute_edges": false
+            },
+            "transformer": {
+                "patch_size": 2,
+                "hidden_size": 256,
+                "use_attn_norm": true,
+                "use_ffn_norm": true,
+                "norm_eps": 1e-06,
+                "num_layers": 5,
+                "positional_embedding": "rope",
+                 "use_long_range_skip": true,
+                "attn_config": {
+                    "hidden_size": 256,
+                    "num_heads": 8,
+                    "num_kv_heads": 8,
+                    "use_conditional_norm": false,
+                    "cond_norm_hidden_size": 4,
+                    "atten_dropout": 0.2
+                },
+                "ffn_config": {
+                    "hidden_size": 1024,
+                    "use_conditional_norm": false,
+                    "cond_norm_hidden_size": 4
+                }
+            }
+        }
+    },
+
+    "dataset": {
+        "name": "sls",
+        "metaname": "gaot-unstructured/fracture_dyn",
+        "base_path": "/cluster/work/math/shiwen/GAOT/dataset/",
+        "use_metadata_stats": false,
+        "use_sparse": false,
+        "rand_dataset": true,
+        "train_size": 30,
+        "val_size": 1,
+        "test_size":1,
+        "max_time_diff": 96,
+        "time_step": 4,
+        "coord_scaling": "global_scaling",
+        "batch_size": 64,
+        "num_workers": 4,
+        "shuffle": true,
+        "metric": "final_step",
+        "predict_mode": "fracture",
+        "stepper_mode": "time_der"
+    },
+
+    "optimizer": {
+        "name": "adamw",
+        "args": {
+            "lr": 8e-4,
+            "weight_decay": 1e-05,
+            "epoch": 500,
+            "loss_scale": 1.0,
+            "eval_every_eps": 2,
+            "scheduler": "mix",
+            "max_lr": 1e-3,
+            "min_lr": 1e-4,
+            "final_lr": 5e-5
+        }
+    },
+
+    "path": {
+        "ckpt_path": ".ckpt/test/sls.pt",
+        "loss_path": ".loss/test/sls.png",
+        "result_path": ".results/test/sls.png",
+        "database_path": ".database/test/sls.csv"
+    }
+}
