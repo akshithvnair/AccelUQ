@@ -56,12 +56,12 @@
     "dataset": {
         "name": "Ellipse",
         "metaname": "rigno-unstructured/ellipse",
-        "base_path": "/lfs/usrhome/btech/me24b004/plate_hole_fea/results/",
-        "train_size": 6000,
+        "base_path": "/home/ssakhalkar/GAOT-old/.results/",
+        "train_size": 5997,
         "val_size": 1000,
         "test_size": 1000,
         "batch_size": 64,
-        "num_workers": 4,
+        "num_workers": 0,
         "shuffle": true
     },
 
@@ -70,7 +70,7 @@
         "args": {
             "lr": 1e-3,
             "weight_decay": 1e-05,
-            "epoch": 600,
+            "epoch": 1000,
             "loss_scale": 1.0,
             "eval_every_eps": 2,
             "scheduler": "mix",
