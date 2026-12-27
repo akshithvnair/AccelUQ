@@ -395,7 +395,7 @@ def plot_estimates(
 
     # Set variable names
     for ivar in range(n_vars):
-        label = names[ivar] if names else f'Variable {ivar:02d}'
+        label = names[ivar] if (names and ivar < len(names)) else f'Variable {ivar:02d}'
         axs_inp[ivar].set(ylabel=label);
 
     # Rotate colorbar tick labels
@@ -651,7 +651,7 @@ def plot_estimates_bluff(
 
     # Set variable names
     for ivar in range(n_vars):
-        label = names[ivar] if names else f'Variable {ivar:02d}'
+        label = names[ivar] if (names and ivar < len(names)) else f'Variable {ivar:02d}'
         axs_inp[ivar].set(ylabel=label);
 
     # Rotate colorbar tick labels
@@ -907,7 +907,7 @@ def plot_estimates_bluff_no_error(
 
     # Set variable names
     for ivar in range(n_vars):
-        label = names[ivar] if names else f'Variable {ivar:02d}'
+        label = names[ivar] if (names and ivar < len(names)) else f'Variable {ivar:02d}'
         axs_inp[ivar].set(ylabel=label);
 
     # Rotate colorbar tick labels

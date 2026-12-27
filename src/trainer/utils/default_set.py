@@ -62,6 +62,7 @@ class DatasetConfig:
     sample_rate: float = 0.1                                                # Sample rate for the dataset (for point clouds or subsampling)
     use_sparse: bool = False                                                # Whether to use sparse representations for the dataset, only for the PDEGym
     rand_dataset: bool = False                                              # Whether to randomize the sequence of loaded dataset
+    fixed_val_split: bool = False                                           # Learning-curve mode: keep val a fixed block right before the fixed test block so val/test are identical across train_size values
     offline_graph: bool = True                                              # Whether to precompute graphs offline. If False, graphs are computed dynamically in the model
     # Designed for Time-dependent dataset
     time_step: int = 2                                                      # Time step for creating data pairs
