@@ -1,0 +1,4 @@
+Optimal mesh size: 0.5
+Selection rule: coarsest mesh passing the L2 error limits against the finest mesh for every representative case.
+Displacement L2 error limit (%): 2.0
+Stress L2 error limit (%): 5.0
