@@ -244,12 +244,34 @@ class AdamWOptimizer:
         val_losses = []
 
         import time as _time
+        import os as _os
         is_main = getattr(trainer.setup_config, "rank", 0) == 0
         is_distributed = getattr(trainer.setup_config, "distributed", False)
         train_sampler = getattr(trainer, "train_sampler", None)
 
-        pbar = tqdm(total=self.epoch, desc=description, colour=color, disable=not is_main)
-        for epoch in range(self.epoch):
+        # ---- Resume support: full-state checkpoint so training survives a walltime kill ----
+        def _raw(m):
+            return m.module if hasattr(m, "module") else m
+        resume_path = trainer.path_config.ckpt_path + ".resume"
+        save_every = 10  # save a full-state checkpoint every N epochs
+        start_epoch = 0
+        if _os.path.exists(resume_path):
+            ck = torch.load(resume_path, map_location=trainer.device)
+            _raw(trainer.model).load_state_dict(ck["model"], strict=False)
+            self.optimizer.load_state_dict(ck["optimizer"])
+            if self.scheduler is not None and ck.get("scheduler") is not None:
+                self.scheduler.load_state_dict(ck["scheduler"])
+            start_epoch = ck["epoch"] + 1
+            best_loss, best_epoch = ck["best_loss"], ck["best_epoch"]
+            best_state = ck.get("best_state", None)
+            losses, epochs = ck["losses"], ck["epochs"]
+            val_losses, val_epochs = ck["val_losses"], ck["val_epochs"]
+            time_total = ck.get("time_total", 0.0)
+            if is_main:
+                print(f"[resume] loaded checkpoint at epoch {ck['epoch']}; continuing from {start_epoch}/{self.epoch}", flush=True)
+
+        pbar = tqdm(total=self.epoch, initial=start_epoch, desc=description, colour=color, disable=not is_main)
+        for epoch in range(start_epoch, self.epoch):
             # DDP: reshuffle each rank's data shard every epoch
             if is_distributed and train_sampler is not None:
                 train_sampler.set_epoch(epoch)
@@ -287,10 +309,26 @@ class AdamWOptimizer:
                 if current_loss < best_loss:
                     best_loss = current_loss
                     best_epoch = epoch
-                    best_state = deepcopy(trainer.model.state_dict())
+                    best_state = deepcopy(_raw(trainer.model).state_dict())
+
+            # ---- periodic full-state checkpoint (rank 0) for resume-after-kill ----
+            if is_main and ((epoch + 1) % save_every == 0 or (epoch + 1) == self.epoch):
+                _os.makedirs(_os.path.dirname(resume_path), exist_ok=True)
+                _tmp = resume_path + ".tmp"
+                torch.save({
+                    "epoch": epoch,
+                    "model": _raw(trainer.model).state_dict(),
+                    "optimizer": self.optimizer.state_dict(),
+                    "scheduler": self.scheduler.state_dict() if self.scheduler is not None else None,
+                    "best_loss": best_loss, "best_epoch": best_epoch, "best_state": best_state,
+                    "losses": losses, "epochs": epochs,
+                    "val_losses": val_losses, "val_epochs": val_epochs,
+                    "time_total": time_total,
+                }, _tmp)
+                _os.replace(_tmp, resume_path)  # atomic
 
         if best_state is not None:
-            trainer.model.load_state_dict(best_state)
+            _raw(trainer.model).load_state_dict(best_state)
 
         pbar.close()
 
