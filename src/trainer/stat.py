@@ -120,7 +120,12 @@ class StaticTrainer_FX(TrainerBase):
             indices = np.arange(len(u_array))
 
         train_indices = indices[:train_size]
-        val_indices = indices[train_size:train_size+val_size]
+        if getattr(dataset_config, "fixed_val_split", False):
+            # Learning-curve mode: val is the fixed block immediately before the fixed
+            # test block, so val and test are identical across all train_size values.
+            val_indices = indices[-(val_size + test_size):-test_size]
+        else:
+            val_indices = indices[train_size:train_size+val_size]
         test_indices = indices[-test_size:]
 
         # Split data into train, val, test
@@ -390,7 +395,12 @@ class StaticTrainer_VX(TrainerBase):
             indices = np.arange(len(u_array))
         
         train_indices = indices[:train_size]
-        val_indices = indices[train_size:train_size+val_size]
+        if getattr(dataset_config, "fixed_val_split", False):
+            # Learning-curve mode: val is the fixed block immediately before the fixed
+            # test block, so val and test are identical across all train_size values.
+            val_indices = indices[-(val_size + test_size):-test_size]
+        else:
+            val_indices = indices[train_size:train_size+val_size]
         test_indices = indices[-test_size:]
 
         # Split data into train, val, test
@@ -869,7 +879,12 @@ class StaticTrainer_FX_AE(TrainerBase):
             indices = np.arange(len(u_array))
 
         train_indices = indices[:train_size]
-        val_indices = indices[train_size:train_size+val_size]
+        if getattr(dataset_config, "fixed_val_split", False):
+            # Learning-curve mode: val is the fixed block immediately before the fixed
+            # test block, so val and test are identical across all train_size values.
+            val_indices = indices[-(val_size + test_size):-test_size]
+        else:
+            val_indices = indices[train_size:train_size+val_size]
         test_indices = indices[-test_size:]
 
         # Split data into train, val, test
@@ -1137,7 +1152,12 @@ class StaticTrainer_VX_AE(TrainerBase):
             indices = np.arange(len(u_array))
         
         train_indices = indices[:train_size]
-        val_indices = indices[train_size:train_size+val_size]
+        if getattr(dataset_config, "fixed_val_split", False):
+            # Learning-curve mode: val is the fixed block immediately before the fixed
+            # test block, so val and test are identical across all train_size values.
+            val_indices = indices[-(val_size + test_size):-test_size]
+        else:
+            val_indices = indices[train_size:train_size+val_size]
         test_indices = indices[-test_size:]
 
         # Split data into train, val, test
